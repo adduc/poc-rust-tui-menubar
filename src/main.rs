@@ -836,30 +836,101 @@ fn on_key(app: &mut App, key: KeyEvent) {
     }
 }
 
+/// Which menu title (if any) contains `column` on the menu bar row.
+fn menu_at_column(app: &App, area: Rect, column: u16) -> Option<usize> {
+    let mut x = area.x;
+    for (idx, menu) in app.menus().iter().enumerate() {
+        let w = menu_width(menu.title);
+        if column >= x && column < x + w {
+            return Some(idx);
+        }
+        x += w;
+    }
+    None
+}
+
 fn on_mouse(app: &mut App, mouse: crossterm::event::MouseEvent, area: Rect, editor: Rect) {
-    if mouse.kind != MouseEventKind::Down(MouseButton::Left) {
+    let is_down = mouse.kind == MouseEventKind::Down(MouseButton::Left);
+    let is_drag = mouse.kind == MouseEventKind::Drag(MouseButton::Left);
+    let is_up = mouse.kind == MouseEventKind::Up(MouseButton::Left);
+    if !is_down && !is_drag && !is_up {
         return;
     }
     if app.dialog != Dialog::None {
-        app.dialog = Dialog::None;
+        if is_down {
+            app.dialog = Dialog::None;
+        }
+        return;
+    }
+
+    // Held button: dragging across the menu bar switches menus (as in
+    // Windows); dragging over a dropdown moves the highlight, and the
+    // item activates on release, not on entry.
+    if is_drag {
+        if !matches!(app.menu, MenuState::Open { .. }) {
+            return;
+        }
+        if mouse.row == area.y {
+            if let Some(idx) = menu_at_column(app, area, mouse.column) {
+                if !matches!(app.menu, MenuState::Open { menu, .. } if menu == idx) {
+                    app.open_menu(idx);
+                }
+            }
+            return;
+        }
+        if let Some(dropdown) = dropdown_rect(app, area) {
+            if mouse.column >= dropdown.x
+                && mouse.column < dropdown.x + dropdown.width
+                && mouse.row > dropdown.y
+                && mouse.row < dropdown.y + dropdown.height
+            {
+                if let MenuState::Open { menu, .. } = app.menu {
+                    let idx = (mouse.row - dropdown.y - 1) as usize;
+                    let menus = app.menus();
+                    if let Some(it) = menus[menu].items.get(idx) {
+                        if !is_sep(it) && it.enabled {
+                            app.menu = MenuState::Open { menu, item: idx };
+                        }
+                    }
+                }
+            }
+        }
+        return;
+    }
+
+    if is_up {
+        // Activate only when released over a dropdown item.
+        if let Some(dropdown) = dropdown_rect(app, area) {
+            if mouse.column >= dropdown.x
+                && mouse.column < dropdown.x + dropdown.width
+                && mouse.row > dropdown.y
+                && mouse.row < dropdown.y + dropdown.height
+            {
+                if let MenuState::Open { menu, .. } = app.menu {
+                    let idx = (mouse.row - dropdown.y - 1) as usize;
+                    let menus = app.menus();
+                    if let Some(it) = menus[menu].items.get(idx) {
+                        if !is_sep(it) && it.enabled {
+                            let action = it.action;
+                            app.do_action(action);
+                        }
+                    }
+                }
+            }
+        }
         return;
     }
 
     // Menu bar row.
     if mouse.row == area.y {
-        let mut x = area.x;
-        for (idx, menu) in app.menus().iter().enumerate() {
-            let w = menu_width(menu.title);
-            if mouse.column >= x && mouse.column < x + w {
-                match app.menu {
-                    MenuState::Open { menu: m, .. } if m == idx => app.menu = MenuState::Closed,
-                    _ => app.open_menu(idx),
-                }
-                return;
+        if let Some(idx) = menu_at_column(app, area, mouse.column) {
+            match app.menu {
+                MenuState::Open { menu: m, .. } if m == idx => app.menu = MenuState::Closed,
+                _ => app.open_menu(idx),
             }
-            x += w;
+        } else {
+            app.menu = MenuState::Closed;
         }
-        app.menu = MenuState::Closed;
         return;
     }
 
