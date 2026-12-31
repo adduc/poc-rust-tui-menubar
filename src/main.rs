@@ -853,12 +853,26 @@ fn on_mouse(app: &mut App, mouse: crossterm::event::MouseEvent, area: Rect, edit
     let is_down = mouse.kind == MouseEventKind::Down(MouseButton::Left);
     let is_drag = mouse.kind == MouseEventKind::Drag(MouseButton::Left);
     let is_up = mouse.kind == MouseEventKind::Up(MouseButton::Left);
-    if !is_down && !is_drag && !is_up {
+    let is_moved = mouse.kind == MouseEventKind::Moved;
+    if !is_down && !is_drag && !is_up && !is_moved {
         return;
     }
     if app.dialog != Dialog::None {
         if is_down {
             app.dialog = Dialog::None;
+        }
+        return;
+    }
+
+    // Hover (button up): once a menu is open, moving over another title
+    // switches to it, as in GIMP. Moving elsewhere leaves it open.
+    if is_moved {
+        if matches!(app.menu, MenuState::Open { .. }) && mouse.row == area.y {
+            if let Some(idx) = menu_at_column(app, area, mouse.column) {
+                if !matches!(app.menu, MenuState::Open { menu, .. } if menu == idx) {
+                    app.open_menu(idx);
+                }
+            }
         }
         return;
     }
