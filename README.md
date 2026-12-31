@@ -18,6 +18,10 @@ read from or written to disk.
 cargo run
 ```
 
+## Screenshot
+
+![rust-tui-menubar with the File menu open](screenshot.png)
+
 ## Keys
 
 | Key | Action |
