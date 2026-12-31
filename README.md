@@ -1,4 +1,4 @@
-# dos-menubar-poc
+# rust-tui-menubar
 
 A proof of concept: a DOS-style TUI menu bar in Rust, using
 [ratatui](https://github.com/ratatui/ratatui) + crossterm. `File`,

@@ -1,5 +1,5 @@
 [package]
-name = "dos-menubar-poc"
+name = "rust-tui-menubar"
 version = "0.1.0"
 edition = "2021"
 description = "Proof of concept: DOS-style menu bar TUI (File/Edit/View/Help) in Rust with ratatui"
