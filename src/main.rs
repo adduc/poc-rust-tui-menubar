@@ -978,10 +978,7 @@ fn draw(frame: &mut Frame, app: &mut App) {
 
     let title = if app.dirty { " untitled.txt * " } else { " untitled.txt " };
     let editor = Paragraph::new(
-        app.lines
-            .iter()
-            .enumerate()
-            .map(|(_i, l)| {
+        app.lines.iter().map(|l| {
                 if app.select_all {
                     Line::from(Span::styled(
                         l.clone(),
