@@ -1065,6 +1065,17 @@ fn draw(frame: &mut Frame, app: &mut App) {
         }
         line.push_span(Span::styled(" ", style));
     }
+    // Example application name, right-aligned in the otherwise empty
+    // remainder of the bar. Skipped when the terminal is too narrow
+    // to fit it with a separating space.
+    const APP_NAME: &str = "DOS Menubar POC";
+    let titles_width: u16 = app.menus().iter().map(|m| menu_width(m.title)).sum();
+    if menubar_area.width > titles_width + APP_NAME.len() as u16 + 1 {
+        let pad = menubar_area.width - titles_width - APP_NAME.len() as u16 - 1;
+        line.push_span(Span::styled(" ".repeat(pad as usize), Style::new().fg(t.menubar_fg)));
+        line.push_span(Span::styled(APP_NAME, Style::new().fg(t.menubar_fg)));
+        line.push_span(Span::styled(" ", Style::new().fg(t.menubar_fg)));
+    }
     // Base style fills the whole row with the bar's own color; spans
     // patch over it (the open menu's selection colors included).
     frame.render_widget(
