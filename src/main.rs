@@ -32,6 +32,9 @@ enum ThemeId {
 struct Theme {
     bg: Color,
     fg: Color,
+    /// Menu bar band: distinct from `bg` so the bar reads as separate chrome.
+    menubar_bg: Color,
+    menubar_fg: Color,
     sel_bg: Color,
     sel_fg: Color,
     border: Color,
@@ -46,6 +49,8 @@ fn theme(id: ThemeId) -> Theme {
         ThemeId::Dark => Theme {
             bg: Color::Rgb(24, 24, 27),
             fg: Color::Rgb(212, 212, 212),
+            menubar_bg: Color::Rgb(52, 52, 60),
+            menubar_fg: Color::Rgb(235, 235, 240),
             sel_bg: Color::Rgb(56, 95, 160),
             sel_fg: Color::Rgb(240, 240, 240),
             border: Color::Rgb(110, 110, 115),
@@ -55,6 +60,8 @@ fn theme(id: ThemeId) -> Theme {
         ThemeId::Blue => Theme {
             bg: Color::Blue,
             fg: Color::White,
+            menubar_bg: Color::Rgb(0, 70, 140),
+            menubar_fg: Color::White,
             sel_bg: Color::White,
             sel_fg: Color::Blue,
             border: Color::LightCyan,
@@ -64,6 +71,8 @@ fn theme(id: ThemeId) -> Theme {
         ThemeId::Mono => Theme {
             bg: Color::Black,
             fg: Color::White,
+            menubar_bg: Color::Gray,
+            menubar_fg: Color::Black,
             sel_bg: Color::White,
             sel_fg: Color::Black,
             border: Color::Gray,
@@ -73,6 +82,8 @@ fn theme(id: ThemeId) -> Theme {
         ThemeId::Green => Theme {
             bg: Color::Black,
             fg: Color::Green,
+            menubar_bg: Color::Rgb(0, 65, 28),
+            menubar_fg: Color::LightGreen,
             sel_bg: Color::Green,
             sel_fg: Color::Black,
             border: Color::Green,
@@ -961,7 +972,7 @@ fn draw(frame: &mut Frame, app: &mut App) {
         let style = if open {
             Style::new().bg(t.sel_bg).fg(t.sel_fg)
         } else {
-            Style::new().fg(t.fg)
+            Style::new().fg(t.menubar_fg)
         };
         line.push_span(Span::styled(" ", style));
         for span in mnemonic_spans(menu.title, Some(menu.mnemonic), style) {
@@ -969,7 +980,12 @@ fn draw(frame: &mut Frame, app: &mut App) {
         }
         line.push_span(Span::styled(" ", style));
     }
-    frame.render_widget(Paragraph::new(line), menubar_area);
+    // Base style fills the whole row with the bar's own color; spans
+    // patch over it (the open menu's selection colors included).
+    frame.render_widget(
+        Paragraph::new(line).style(Style::new().bg(t.menubar_bg)),
+        menubar_area,
+    );
 
     // --- editor (+ optional help panel) ---
     let body = chunks[1];
