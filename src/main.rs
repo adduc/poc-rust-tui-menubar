@@ -1095,21 +1095,6 @@ fn draw(frame: &mut Frame, app: &mut App) {
     // --- dropdown ---
     if let MenuState::Open { menu, item: selected } = app.menu {
         if let Some(rect) = dropdown_rect(app, area) {
-            // DOS-style drop shadow.
-            let shadow = Rect {
-                x: rect.x + 1,
-                y: rect.y + 1,
-                width: rect.width,
-                height: rect.height,
-            };
-            if shadow.x < area.width && shadow.y < area.height {
-                // Block alone only recolors cells; Clear first erases glyphs.
-                frame.render_widget(Clear, shadow);
-                frame.render_widget(
-                    Block::default().style(Style::new().bg(Color::DarkGray)),
-                    shadow,
-                );
-            }
             let menus = app.menus();
             let inner_w = rect.width.saturating_sub(2) as usize;
             let lines: Vec<Line> = menus[menu]

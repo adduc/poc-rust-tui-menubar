@@ -2,8 +2,8 @@
 
 A proof of concept: a DOS-style TUI menu bar in Rust, using
 [ratatui](https://github.com/ratatui/ratatui) + crossterm. `File`,
-`Edit`, `View`, `Help` — underlined mnemonics, dropdown popups with a
-drop shadow, right-aligned shortcuts, checkmarks, separators, disabled
+`Edit`, `View`, `Help` — underlined mnemonics, dropdown popups,
+right-aligned shortcuts, checkmarks, separators, disabled
 items, and a status bar.
 
 Not a library and not meant to build on: one file (`src/main.rs`), no
