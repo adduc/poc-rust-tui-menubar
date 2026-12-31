@@ -23,6 +23,7 @@ use ratatui::backend::CrosstermBackend;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum ThemeId {
+    Dark,
     Blue,
     Mono,
     Green,
@@ -34,11 +35,23 @@ struct Theme {
     sel_bg: Color,
     sel_fg: Color,
     border: Color,
+    /// Separator rules only — intentionally faint.
     muted: Color,
+    /// Disabled menu items: dimmer than `fg` but still clearly readable.
+    disabled: Color,
 }
 
 fn theme(id: ThemeId) -> Theme {
     match id {
+        ThemeId::Dark => Theme {
+            bg: Color::Rgb(24, 24, 27),
+            fg: Color::Rgb(212, 212, 212),
+            sel_bg: Color::Rgb(56, 95, 160),
+            sel_fg: Color::Rgb(240, 240, 240),
+            border: Color::Rgb(110, 110, 115),
+            muted: Color::Rgb(70, 70, 74),
+            disabled: Color::Rgb(145, 145, 150),
+        },
         ThemeId::Blue => Theme {
             bg: Color::Blue,
             fg: Color::White,
@@ -46,6 +59,7 @@ fn theme(id: ThemeId) -> Theme {
             sel_fg: Color::Blue,
             border: Color::LightCyan,
             muted: Color::LightBlue,
+            disabled: Color::LightCyan,
         },
         ThemeId::Mono => Theme {
             bg: Color::Black,
@@ -54,6 +68,7 @@ fn theme(id: ThemeId) -> Theme {
             sel_fg: Color::Black,
             border: Color::Gray,
             muted: Color::DarkGray,
+            disabled: Color::Gray,
         },
         ThemeId::Green => Theme {
             bg: Color::Black,
@@ -62,6 +77,7 @@ fn theme(id: ThemeId) -> Theme {
             sel_fg: Color::Black,
             border: Color::Green,
             muted: Color::DarkGray,
+            disabled: Color::Gray,
         },
     }
 }
@@ -147,6 +163,7 @@ impl App {
                     item("Help Panel", Some('h'), None, Action::ToggleHelpPanel, true, Some(self.show_help_panel)),
                     item("Word Wrap", Some('w'), None, Action::ToggleWordWrap, true, Some(self.word_wrap)),
                     sep(),
+                    item("Dark", Some('d'), None, Action::SetTheme(ThemeId::Dark), true, Some(self.theme_id == ThemeId::Dark)),
                     item("Blue", Some('b'), None, Action::SetTheme(ThemeId::Blue), true, Some(self.theme_id == ThemeId::Blue)),
                     item("Monochrome", Some('m'), None, Action::SetTheme(ThemeId::Mono), true, Some(self.theme_id == ThemeId::Mono)),
                     item("Green Phosphor", Some('g'), None, Action::SetTheme(ThemeId::Green), true, Some(self.theme_id == ThemeId::Green)),
@@ -277,7 +294,7 @@ impl App {
             open_index: 0,
             menu: MenuState::Closed,
             dialog: Dialog::None,
-            theme_id: ThemeId::Blue,
+            theme_id: ThemeId::Dark,
             show_status_bar: true,
             show_help_panel: true,
             word_wrap: false,
@@ -1112,7 +1129,7 @@ fn draw(frame: &mut Frame, app: &mut App) {
                     } else if it.enabled {
                         Style::new().fg(t.fg)
                     } else {
-                        Style::new().fg(t.muted)
+                        Style::new().fg(t.disabled)
                     };
                     let mut spans: Vec<Span> = Vec::new();
                     let check = if it.checked == Some(true) { "✓" } else { " " };

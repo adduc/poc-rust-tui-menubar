@@ -38,5 +38,5 @@ Mouse works too: click a menu title, click a dropdown item, or click
 in the editor to place the cursor.
 
 View menu toggles the status bar and help panel, word wrap, and
-switches between three themes: DOS blue, monochrome, and green
-phosphor.
+switches between four themes: Dark (the default), DOS blue,
+monochrome, and green phosphor.
